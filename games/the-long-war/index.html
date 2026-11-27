@@ -1,0 +1,426 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>The Long War</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&family=Assistant:wght@400;600;700&display=swap">
+<style>
+/* Layout: map of the land on the left, the active player's "command tent" on the right; stacks on phones. */
+:root{
+  --bg:#eceee8; --surface:#f8f8f4; --ink:#1c2430; --muted:#5d6672; --line:#c9cdc3;
+  --accent:#1f4e8c; --accent-ink:#ffffff; --ochre:#a8761f; --good:#2f7a45; --bad:#a3392d;
+  --land:#dde2d3; --land-edge:#b9c0ab; --water:#a8c3d6; --road:#8d8573;
+  --display:"Frank Ruhl Libre", "Times New Roman", serif;
+  --body:"Assistant", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#131920; --surface:#1b232d; --ink:#e5e8ec; --muted:#9aa4b0; --line:#2f3a46;
+  --accent:#6f9fe0; --accent-ink:#0d1622; --ochre:#d7a54a; --good:#6cc289; --bad:#e2776a;
+  --land:#212b25; --land-edge:#36443a; --water:#22415a; --road:#7d7666; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#131920; --surface:#1b232d; --ink:#e5e8ec; --muted:#9aa4b0; --line:#2f3a46;
+  --accent:#6f9fe0; --accent-ink:#0d1622; --ochre:#d7a54a; --good:#6cc289; --bad:#e2776a;
+  --land:#212b25; --land-edge:#36443a; --water:#22415a; --road:#7d7666; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 40px}
+.wrap{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 20px}
+h1{font-family:var(--display);font-weight:900;font-size:clamp(2rem,5vw,3rem);line-height:1;margin:0;letter-spacing:-.01em}
+h1 .he{color:var(--ochre);font-weight:700;margin-inline-start:.35em;font-size:.8em}
+.sub{color:var(--muted);margin:4px 0 0}
+.hud{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+.chip{border:1px solid var(--line);border-radius:999px;padding:3px 12px;font-weight:600;font-size:.9rem;background:var(--surface)}
+.grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:860px){.grid{grid-template-columns:1fr}}
+.mapbox{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px;min-width:0}
+svg{display:block;width:100%;height:auto}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px;min-width:0;display:flex;flex-direction:column;gap:14px}
+h2{font-family:var(--display);font-size:1.6rem;margin:0;line-height:1.1}
+h3{font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0}
+p{margin:0}
+.who{display:flex;align-items:center;gap:12px}
+.tok{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:.85rem;flex:none;border:2px solid rgba(255,255,255,.7)}
+.who small{display:block;color:var(--muted)}
+.qcard{border:1px solid var(--line);border-radius:8px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.qcard .q{font-family:var(--display);font-size:1.25rem;line-height:1.3}
+.opts{display:flex;flex-direction:column;gap:8px}
+button{font:inherit;cursor:pointer;border-radius:7px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:9px 12px;text-align:start}
+button:hover:not(:disabled){border-color:var(--accent)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button:disabled{opacity:.55;cursor:not-allowed}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700;text-align:center}
+button.right{border-color:var(--good);background:color-mix(in srgb,var(--good) 16%,var(--bg))}
+button.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,var(--bg))}
+.ap{display:flex;gap:6px;align-items:center;font-weight:700}
+.pip{width:16px;height:16px;border-radius:50%;border:2px solid var(--ochre)}
+.pip.on{background:var(--ochre)}
+.acts{display:flex;flex-direction:column;gap:8px}
+.act{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.act .lbl{display:flex;flex-direction:column}
+.act .why{font-size:.82rem;color:var(--muted)}
+.ref{font-size:.8rem;color:var(--ochre);font-weight:600;white-space:nowrap}
+.cost{font-size:.8rem;font-weight:700;color:var(--muted);white-space:nowrap}
+.moves{display:flex;flex-wrap:wrap;gap:8px}
+.moves button{padding:6px 10px}
+.goals{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.goals li{display:flex;gap:10px;align-items:baseline;justify-content:space-between;border-bottom:1px dashed var(--line);padding-bottom:5px}
+.goals li.done{color:var(--good)}
+.goals .p{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.note{font-size:.9rem;color:var(--muted)}
+.score{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.sc{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--surface);min-width:0}
+.sc.now{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.sc .tok{width:28px;height:28px;font-size:.7rem}
+.sc .nm{font-size:.85rem;line-height:1.2;min-width:0;overflow-wrap:anywhere}
+.sc .nm small{color:var(--muted);display:block}
+.sc .pts{margin-inline-start:auto;font-weight:700;font-variant-numeric:tabular-nums}
+.log{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 18px;max-height:260px;overflow:auto}
+.log ol{margin:8px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+.log li{font-size:.92rem}
+.log li b{color:var(--ochre);font-variant-numeric:tabular-nums}
+.setup{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.setup label{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:.9rem}
+.setup label span{display:flex;align-items:center;gap:8px}
+input,select{font:inherit;padding:8px 10px;border-radius:7px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+.rules{margin:0;padding-inline-start:20px;display:flex;flex-direction:column;gap:4px}
+.result{border-inline-start:4px solid var(--ochre);padding:6px 12px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.node-label{font-family:var(--body);font-weight:700;font-size:15px;fill:var(--ink)}
+.node-he{font-family:var(--display);font-size:14px;fill:var(--muted)}
+.node{cursor:default}
+.node.reach{cursor:pointer}
+.node.reach circle.base{stroke:var(--accent);stroke-width:4}
+@media (prefers-reduced-motion:no-preference){.node.reach circle.base{animation:pulse 1.6s ease-in-out infinite}}
+@keyframes pulse{50%{stroke-width:7}}
+</style>
+
+<div class="wrap">
+  <header>
+    <div>
+      <h1>The Long War <span class="he" lang="he">המלחמה ארוכה</span></h1>
+      <p class="sub">A strategy game on Shmuel Bet, perek 3 · <span lang="he" dir="rtl">וַתְּהִי הַמִּלְחָמָה אֲרֻכָּה בֵּין בֵּית שָׁאוּל וּבֵין בֵּית דָּוִד</span> (3:1)</p>
+    </div>
+    <div class="hud" id="hud"></div>
+  </header>
+  <div class="score" id="score"></div>
+  <div class="grid">
+    <div class="mapbox"><svg id="map" viewBox="0 0 620 620" role="img" aria-label="Map of the places in Shmuel Bet perek 3 with character tokens"></svg></div>
+    <div class="panel" id="panel"></div>
+  </div>
+  <section class="log" aria-label="Chronicle"><h3>Chronicle of the war</h3><ol id="log"></ol></section>
+</div>
+
+<script>
+const LOC={
+  machanayim:{n:"Machanayim",h:"מחנים",x:525,y:175,note:"Ish-boshet's capital across the Jordan (2:8)"},
+  ephraim:{n:"Elders of Yisrael",h:"זקני ישראל",x:300,y:80,note:"Avner speaks to the elders (3:17)"},
+  givon:{n:"Givon",h:"גבעון",x:150,y:220,note:"Asahel fell here in battle (2:23, 3:30)"},
+  binyamin:{n:"Binyamin",h:"בנימין",x:320,y:210,note:"Avner speaks in the ears of Binyamin (3:19)"},
+  gallim:{n:"Gallim",h:"גלים",x:375,y:300,note:"Paltiel's town (Shmuel Aleph 25:44)"},
+  bachurim:{n:"Bachurim",h:"בחורים",x:265,y:350,note:"Paltiel turned back here (3:16)"},
+  borhasirah:{n:"Bor HaSirah",h:"בור הסרה",x:180,y:430,note:"Yoav's messengers caught Avner here (3:26)"},
+  chevron:{n:"Chevron",h:"חברון",x:230,y:525,note:"David's capital (2:11)"}
+};
+const EDGES=[["chevron","borhasirah"],["borhasirah","bachurim"],["bachurim","gallim"],["bachurim","givon"],["gallim","binyamin"],["givon","binyamin"],["givon","ephraim"],["binyamin","ephraim"],["binyamin","machanayim"],["ephraim","machanayim"]];
+const ADJ={};for(const k in LOC)ADJ[k]=[];EDGES.forEach(([a,b])=>{ADJ[a].push(b);ADJ[b].push(a)});
+
+const CH={
+  david:{n:"David",h:"דוד",ab:"D",c:"#2f5aa8",start:"chevron",side:"House of David"},
+  avner:{n:"Avner ben Ner",h:"אבנר",ab:"Av",c:"#9a3b2e",start:"machanayim",side:"House of Shaul"},
+  ishboshet:{n:"Ish-boshet",h:"איש בשת",ab:"IB",c:"#8a6a17",start:"machanayim",side:"House of Shaul"},
+  ritzpah:{n:"Ritzpah bat Aya",h:"רצפה",ab:"R",c:"#6d5646",start:"machanayim",side:"House of Shaul"},
+  michal:{n:"Michal",h:"מיכל",ab:"M",c:"#ad3f6b",start:"gallim",side:"Daughter of Shaul"},
+  paltiel:{n:"Paltiel ben Layish",h:"פלטיאל",ab:"P",c:"#2f7a74",start:"gallim",side:"Michal's husband"},
+  yoav:{n:"Yoav ben Tzeruyah",h:"יואב",ab:"Y",c:"#6a4c9e",start:"givon",side:"House of David"},
+  avishai:{n:"Avishai",h:"אבישי",ab:"Ab",c:"#56682a",start:"givon",side:"House of David"}
+};
+const ORDER=["david","avner","ishboshet","ritzpah","michal","paltiel","yoav","avishai"];
+const CLASS={david:"",avner:"",yoav:"",ishboshet:"",michal:"",paltiel:"",avishai:"",ritzpah:""};
+
+const GOALS={
+  david:[["covenant","Make a covenant with Avner at a feast",4,"once"],["michal","Michal arrives in Chevron",3,"once"],["mourn","If Avner falls, mourn him publicly",3,"once"],["str","Grow stronger in Chevron (special action)",1,"repeat"]],
+  avner:[["elders","Speak to the Elders of Yisrael",2,"once"],["binyamin","Speak in the ears of Binyamin",2,"once"],["covenant","Make a covenant with David",3,"once"],["alive","Still alive at the end",3,"end"],["str","Strengthen the house of Shaul (special action)",1,"repeat"]],
+  ishboshet:[["hold","End each round in Machanayim",1,"round"],["loyal","Avner still on Shaul's side at round end",2,"round"],["release","Send Michal to David to keep peace",2,"once"]],
+  ritzpah:[["quarrel","The quarrel over you breaks out",4,"once"],["home","End the game in Machanayim",2,"end"]],
+  michal:[["chevron","Reach Chevron",4,"once"]],
+  paltiel:[["follow","End each round where Michal is",1,"round"],["home","Sent home by Avner and back in Gallim at the end",2,"end"]],
+  yoav:[["avenge","Avenge the blood of Asahel",5,"once"],["confront","Confront the king",2,"once"]],
+  avishai:[["strike","Be at Yoav's side in Chevron when he strikes",4,"once"],["with","End the game with Yoav",2,"end"]]
+};
+
+const QS=[
+ ["What does the perek say about the war between the house of Shaul and the house of David?",["It was long, and David grew stronger","It ended in one day","Shaul's house grew stronger"],0,"3:1"],
+ ["Where were David's sons born in this perek?",["Chevron","Machanayim","Givon"],0,"3:2"],
+ ["Who was David's firstborn?",["Amnon, son of Achinoam","Avshalom, son of Maacha","Adoniyah, son of Chagit"],0,"3:2"],
+ ["Avshalom's mother Maacha was the daughter of…",["Talmai, king of Geshur","Naval the Carmelite","Ish-boshet"],0,"3:3"],
+ ["What was the name of Shaul's pilegesh?",["Ritzpah bat Aya","Avigayil","Eglah"],0,"3:7"],
+ ["After Ish-boshet accused him, what did Avner swear to do?",["Transfer the kingdom to David, from Dan to Be'er Sheva","Go back to Givon","Make Ish-boshet king of Yehudah"],0,"3:9–10"],
+ ["How did Ish-boshet respond to Avner's anger?",["He could not answer, because he was afraid","He fired Avner","He went to David"],0,"3:11"],
+ ["What was David's condition before he would meet Avner?",["Bring Michal, daughter of Shaul","Bring Ish-boshet's crown","Bring 100 soldiers"],0,"3:13"],
+ ["Who was Michal's husband before she was returned to David?",["Paltiel ben Layish","Asahel","Avishai"],0,"3:15"],
+ ["How far did Paltiel follow Michal, weeping?",["Until Bachurim","Until Chevron","Until Machanayim"],0,"3:16"],
+ ["Who did Avner speak to before going to Chevron?",["The elders of Yisrael and Binyamin","The Pelishtim","Yoav's soldiers"],0,"3:17–19"],
+ ["How many men came with Avner to Chevron?",["20","100","400"],0,"3:20"],
+ ["What did David make for Avner and his men?",["A feast (mishteh)","A battle","A monument"],0,"3:20"],
+ ["Where was Yoav when Avner came to Chevron?",["Coming back from a raid with much spoil","In Machanayim","Asleep in the palace"],0,"3:22"],
+ ["From where did Yoav's messengers bring Avner back?",["Bor HaSirah","Bachurim","Givon"],0,"3:26"],
+ ["Did David know that Yoav called Avner back?",["No","Yes, he ordered it","Yes, he sent the messengers himself"],0,"3:26"],
+ ["Where did Yoav speak with Avner before striking him?",["Inside the gate, as if to speak quietly","In the palace","On the road to Bachurim"],0,"3:27"],
+ ["Why did Yoav and Avishai kill Avner?",["Because Avner killed their brother Asahel in Givon","Because Avner stole spoil","Because David told them to"],0,"3:27, 30"],
+ ["What did David say about his kingdom after Avner's death?",["\"I and my kingdom are innocent before Hashem forever\"","\"Avner deserved it\"","\"Yoav is my greatest servant\""],0,"3:28"],
+ ["How did David honor Avner at the funeral?",["He walked behind the bier","He stayed home","He sent Yoav in his place"],0,"3:31"],
+ ["Where was Avner buried?",["Chevron","Givon","Machanayim"],0,"3:32"],
+ ["What did David refuse to do until sunset?",["Eat","Speak","Sleep"],0,"3:35"],
+ ["How did the people feel about what David did?",["It was good in their eyes","They were angry","They didn't notice"],0,"3:36"],
+ ["Complete David's words: \"These men, the sons of Tzeruyah, are too ___ for me.\"",["hard (kashim)","weak","young"],0,"3:39"]
+];
+
+let S;
+function fresh(names,rounds){
+  const pos={},pts={};ORDER.forEach(c=>{pos[c]=CH[c].start;pts[c]=0});
+  return {phase:"question",round:1,rounds,turn:0,ap:0,pos,pts,names,
+    f:{quarrel:false,side:"shaul",michalDemanded:false,michalReleased:false,elders:false,binyamin:false,covenant:false,avnerFallen:false,mourned:false,paltielHome:false,confronted:false},
+    ach:{},log:[],deck:shuffle([...QS.keys()]),q:null,picked:null,strUsed:false,confirmNew:false};
+}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function cur(){return ORDER[S.turn]}
+function nm(c){return S&&S.names&&S.names[c]?S.names[c]:CH[c].n}
+function log(t){S.log.unshift({r:S.round,t})}
+function award(c,key,p,msg){const k=c+":"+key;if(S.ach[k])return;S.ach[k]=true;S.pts[c]+=p;if(msg)log(msg+` <strong>(+${p} ${CH[c].n})</strong>`)}
+function addPts(c,p){S.pts[c]+=p}
+function here(a,b){return S.pos[a]===S.pos[b]}
+
+function drawQ(){if(!S.deck.length)S.deck=shuffle([...QS.keys()]);const i=S.deck.pop();const q=QS[i];const order=shuffle([0,1,2]);S.q={i,order};S.picked=null}
+
+function canMove(c){
+  if(c==="avner"&&S.f.avnerFallen)return "Avner has fallen.";
+  if(c==="michal"&&!S.f.michalReleased)return "Michal cannot leave until David demands her and Ish-boshet sends her (3:13–15).";
+  if(c==="paltiel"&&S.f.paltielHome)return "Avner told Paltiel \"Go, return,\" and he went home (3:16).";
+  return true;
+}
+function moveTargets(c){
+  if(canMove(c)!==true)return[];
+  return ADJ[S.pos[c]].filter(t=>!(c==="paltiel"&&(t==="borhasirah"||t==="chevron")));
+}
+
+function specials(c){
+  const f=S.f,p=S.pos,L=[];
+  const add=(label,ref,cost,ok,run)=>L.push({label,ref,cost,ok,run});
+  if(c==="david"){
+    add("Grow stronger in Chevron","3:1",2,p.david!=="chevron"?"Only in Chevron.":S.strUsed?"Once per turn.":true,()=>{addPts("david",1);S.strUsed=true;log(`${nm("david")} grows stronger in Chevron <strong>(+1)</strong> (3:1).`)});
+    add("Send for Michal","3:13–14",1,f.michalDemanded?"Already sent.":f.side!=="david"?"Wait until Avner offers a covenant (3:12).":true,()=>{f.michalDemanded=true;log(`${nm("david")} sends messengers: "Give me my wife Michal" (3:14).`)});
+    add("Hold a feast and make a covenant with Avner","3:20–21",1,
+      f.covenant?"Already made.":f.avnerFallen?"Avner has fallen.":p.david!=="chevron"||p.avner!=="chevron"?"David and Avner must both be in Chevron.":f.side!=="david"?"Avner is still on Shaul's side.":!f.michalDemanded?"First send for Michal (3:13).":p.yoav==="chevron"?"Yoav is in Chevron. The feast happened while he was away (3:22).":true,
+      ()=>{f.covenant=true;award("david","covenant",4,`${nm("david")} makes a feast for Avner and his 20 men and sends him away in peace (3:20–21).`);award("avner","covenant",3,`Avner makes a covenant with David.`)});
+    add("Mourn and bury Avner","3:31–35",2,f.mourned?"Already done.":!f.avnerFallen?"Only if Avner falls.":p.david!=="chevron"?"Only in Chevron.":true,
+      ()=>{f.mourned=true;award("david","mourn",3,`${nm("david")} tears his clothes, walks behind the bier and fasts until sunset. All Israel knows the king had no part in it (3:31–37).`)});
+  }
+  if(c==="avner"){
+    if(f.avnerFallen)return L;
+    add("Strengthen the house of Shaul","3:6",2,f.side!=="shaul"?"Avner has left Shaul's side.":p.avner!=="machanayim"?"Only in Machanayim.":S.strUsed?"Once per turn.":true,()=>{addPts("avner",1);addPts("ishboshet",1);S.strUsed=true;log(`${nm("avner")} strengthens the house of Shaul <strong>(+1 Avner, +1 Ish-boshet)</strong> (3:6).`)});
+    add("Send messengers to David: \"Make a covenant with me\"","3:12",1,f.side==="david"?"Already on David's side.":!f.quarrel?"Avner is still loyal. Something has to anger him first (3:7–8).":true,()=>{f.side="david";log(`${nm("avner")} sends messengers to David: "Whose is the land? Make a covenant with me" (3:12).`)});
+    add("Speak to the Elders of Yisrael","3:17–18",1,f.elders?"Already done.":f.side!=="david"?"Avner must first turn to David.":p.avner!=="ephraim"?"Go to the Elders of Yisrael.":true,()=>{f.elders=true;award("avner","elders",2,`${nm("avner")} tells the elders: "You wanted David as king. Now do it" (3:17–18).`)});
+    add("Speak in the ears of Binyamin","3:19",1,f.binyamin?"Already done.":f.side!=="david"?"Avner must first turn to David.":p.avner!=="binyamin"?"Go to Binyamin.":true,()=>{f.binyamin=true;award("avner","binyamin",2,`${nm("avner")} speaks in the ears of Binyamin (3:19).`)});
+    add("Tell Paltiel: \"Go, return\"","3:16",1,f.paltielHome?"Already done.":!f.michalReleased?"Michal has not been sent yet.":!here("avner","paltiel")?"Must be in the same place as Paltiel.":true,()=>{f.paltielHome=true;S.pos.paltiel="gallim";log(`${nm("avner")} says to Paltiel "Go, return," and he returns home to Gallim (3:16).`)});
+  }
+  if(c==="ishboshet"){
+    add("Accuse Avner about Ritzpah","3:7",1,f.quarrel?"The quarrel already happened.":!(here("ishboshet","avner")&&here("ishboshet","ritzpah"))?"Ish-boshet, Avner and Ritzpah must be together.":true,()=>quarrel("ishboshet"));
+    add("Take Michal from Paltiel and send her to David","3:15",1,f.michalReleased?"Already sent.":!f.michalDemanded?"David has not asked for her yet.":true,()=>{f.michalReleased=true;award("ishboshet","release",2,`${nm("ishboshet")} takes Michal from Paltiel ben Layish and sends her to David (3:15).`)});
+  }
+  if(c==="ritzpah"){
+    add("Draw Ish-boshet's attention","3:7",1,f.quarrel?"The quarrel already happened.":!(here("ishboshet","avner")&&here("ishboshet","ritzpah"))?"Ish-boshet, Avner and Ritzpah must be together.":true,()=>quarrel("ritzpah"));
+  }
+  if(c==="yoav"){
+    add("Confront the king","3:24–25",1,f.confronted?"Already done.":!f.covenant?"Nothing to confront yet. Wait for David and Avner's covenant.":p.yoav!=="chevron"||p.david!=="chevron"?"Yoav and David must both be in Chevron.":true,()=>{f.confronted=true;award("yoav","confront",2,`${nm("yoav")} to the king: "What have you done? Avner came to deceive you!" (3:24–25).`)});
+    add("Send messengers to bring Avner back","3:26",1,f.avnerFallen?"Avner has fallen.":!f.covenant?"Only after the covenant.":p.yoav!=="chevron"?"Yoav must be in Chevron.":!["borhasirah","bachurim"].includes(p.avner)?"Avner must be at Bor HaSirah or Bachurim.":true,()=>{const from=LOC[S.pos.avner].n;S.pos.avner="chevron";log(`${nm("yoav")} sends messengers who bring Avner back from ${from} to Chevron. David does not know (3:26).`)});
+    add("Take Avner aside in the gate","3:27",2,f.avnerFallen?"Already done.":!f.covenant?"Only after the covenant.":!(p.yoav==="chevron"&&p.avner==="chevron")?"Yoav and Avner must both be in Chevron.":true,
+      ()=>{f.avnerFallen=true;award("yoav","avenge",5,`${nm("yoav")} takes Avner aside in the gate and strikes him, for the blood of Asahel his brother (3:27).`);if(p.avishai==="chevron")award("avishai","strike",4,`Avishai stands with his brother Yoav (3:30).`)});
+  }
+  if(c==="avishai"){
+    add("Ride to Yoav's side","3:30",1,here("avishai","yoav")?"Already with Yoav.":true,()=>{S.pos.avishai=S.pos.yoav;log(`${nm("avishai")} rides to join Yoav at ${LOC[S.pos.yoav].n}.`)});
+  }
+  return L;
+}
+function quarrel(by){
+  S.f.quarrel=true;
+  log(`${nm(by)} sparks the quarrel. Ish-boshet: "Why did you come to my father's pilegesh?" Avner is furious: "Am I a dog's head?" (3:7–8).`);
+  award("ritzpah","quarrel",4,`The quarrel over Ritzpah has broken out.`);
+}
+function checkInstant(){
+  if(S.pos.michal==="chevron"&&!S.ach["michal:chevron"]){award("michal","chevron",4,`${nm("michal")} arrives in Chevron.`);award("david","michal",3,`Michal is returned to David.`)}
+}
+
+function act(fn,cost){if(S.ap<cost)return;fn();S.ap-=cost;checkInstant();save();render()}
+function move(to){const c=cur();if(S.ap<1||!moveTargets(c).includes(to))return;S.pos[c]=to;S.ap-=1;
+  if(c==="paltiel"&&!S.f.paltielHome&&S.pos.michal===to)log(`${nm("paltiel")} follows Michal to ${LOC[to].n}, weeping (3:16).`);
+  else log(`${nm(c)} travels to ${LOC[to].n}.`);
+  checkInstant();save();render()}
+
+function answer(k){
+  if(S.picked!==null)return;S.picked=k;
+  const q=QS[S.q.i];const ok=S.q.order[k]===q[2];
+  S.ap=ok?3:2;if(ok)addPts(cur(),1);
+  if(cur()==="avner"&&S.f.avnerFallen)S.ap=0;
+  save();render();
+}
+function toAction(){S.phase="action";save();render()}
+function endTurn(){
+  S.turn++;S.strUsed=false;
+  if(S.turn>=ORDER.length){endRound();if(S.phase==="over"){save();render();return}S.turn=0}
+  S.phase="question";drawQ();save();render();
+}
+function endRound(){
+  const f=S.f,p=S.pos;
+  if(p.ishboshet==="machanayim")addPts("ishboshet",1);
+  if(f.side==="shaul"&&!f.avnerFallen)addPts("ishboshet",2);
+  if(here("paltiel","michal"))addPts("paltiel",1);
+  log(`End of round ${S.round}. Ish-boshet ${p.ishboshet==="machanayim"?"holds Machanayim":"is away from Machanayim"}; Avner is ${f.avnerFallen?"fallen":f.side==="shaul"?"loyal to Shaul's house":"with David"}.`);
+  S.round++;
+  if(S.round>S.rounds){
+    if(!f.avnerFallen)award("avner","alive",3,`${nm("avner")} survives the war.`);
+    if(p.ritzpah==="machanayim")award("ritzpah","home",2,`${nm("ritzpah")} remains with the house of Shaul.`);
+    if(here("avishai","yoav"))award("avishai","with",2,`${nm("avishai")} ends at Yoav's side.`);
+    if(f.paltielHome&&p.paltiel==="gallim")award("paltiel","home",2,`${nm("paltiel")} is home in Gallim.`);
+    S.phase="over";
+  }
+}
+
+/* ---------- rendering ---------- */
+const $=id=>document.getElementById(id);
+function esc(s){return String(s).replace(/[&<>"]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]))}
+
+function renderMap(){
+  const reach=S&&S.phase==="action"&&S.ap>0?moveTargets(cur()):[];
+  let s=`<defs><pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M0 8 L8 0" stroke="var(--land-edge)" stroke-width="1"/></pattern></defs>`;
+  s+=`<rect x="0" y="0" width="620" height="620" fill="var(--land)"/>`;
+  s+=`<path d="M448 0 C440 60 458 110 444 170 C432 230 456 280 446 330 L450 365" fill="none" stroke="var(--water)" stroke-width="9" stroke-linecap="round"/>`;
+  s+=`<ellipse cx="458" cy="470" rx="24" ry="105" fill="var(--water)"/>`;
+  s+=`<text x="462" y="250" class="node-he" transform="rotate(80 462 250)">ירדן · Jordan</text>`;
+  s+=`<text x="476" y="470" class="node-he" transform="rotate(90 476 470)">ים המלח</text>`;
+  s+=`<rect x="560" y="20" width="44" height="300" fill="url(#hatch)" opacity=".7"/>`;
+  s+=`<text x="595" y="330" class="node-he" text-anchor="end">עבר הירדן</text>`;
+  EDGES.forEach(([a,b])=>{s+=`<line x1="${LOC[a].x}" y1="${LOC[a].y}" x2="${LOC[b].x}" y2="${LOC[b].y}" stroke="var(--road)" stroke-width="2.5" stroke-dasharray="7 6"/>`});
+  for(const k in LOC){const L=LOC[k];const r=reach.includes(k);
+    s+=`<g class="node${r?" reach":""}" data-loc="${k}" ${r?`tabindex="0" role="button" aria-label="Travel to ${L.n}"`:""}><title>${esc(L.n)}: ${esc(L.note)}</title>`;
+    s+=`<circle class="base" cx="${L.x}" cy="${L.y}" r="30" fill="var(--surface)" stroke="var(--ink)" stroke-width="1.5"/>`;
+    const below=true;
+    s+=`<text x="${L.x}" y="${L.y+(below?50:-42)}" text-anchor="middle" class="node-label">${L.n}</text>`;
+    s+=`<text x="${L.x}" y="${L.y+(below?67:-25)}" text-anchor="middle" class="node-he">${L.h}</text></g>`;
+  }
+  if(S){const groups={};ORDER.forEach(c=>{(groups[S.pos[c]]=groups[S.pos[c]]||[]).push(c)});
+    for(const k in groups){const L=LOC[k],g=groups[k];g.forEach((c,i)=>{
+      const n=g.length,ang=n===1?0:(i/n)*Math.PI*2-Math.PI/2,rad=n===1?0:(n<=3?15:19);
+      const x=L.x+Math.cos(ang)*rad,y=L.y+Math.sin(ang)*rad,fallen=c==="avner"&&S.f.avnerFallen,now=c===cur()&&S.phase!=="over";
+      s+=`<g><title>${esc(nm(c))} (${CH[c].n})</title><circle cx="${x}" cy="${y}" r="${now?14:12}" fill="${fallen?"var(--muted)":CH[c].c}" stroke="${now?"var(--ochre)":"#fff"}" stroke-width="${now?3.5:1.5}"/><text x="${x}" y="${y+4}" text-anchor="middle" font-size="10" font-weight="700" fill="#fff" font-family="Assistant, sans-serif">${CH[c].ab}</text></g>`;
+    })}}
+  $("map").innerHTML=s;
+}
+
+function renderScore(){
+  if(!S||S.phase==="setup"){$("score").innerHTML="";$("hud").innerHTML="";return}
+  $("hud").innerHTML=S.phase==="over"?`<span class="chip">Game over</span>`:`<span class="chip">Round ${S.round} of ${S.rounds}</span><span class="chip">Avner: ${S.f.avnerFallen?"fallen":S.f.side==="shaul"?"with Shaul's house":"with David"}</span>`;
+  $("score").innerHTML=ORDER.map(c=>`<div class="sc${c===cur()&&S.phase!=="over"?" now":""}"><span class="tok" style="background:${CH[c].c}">${CH[c].ab}</span><span class="nm">${esc(nm(c))}<small>${CH[c].n === nm(c) ? CH[c].side : CH[c].n}</small></span><span class="pts">${S.pts[c]}</span></div>`).join("");
+}
+
+function goalsHTML(c){
+  return `<ul class="goals">${GOALS[c].map(([k,l,p,kind])=>{const done=S.ach[c+":"+k];
+    const tag=kind==="round"?`+${p} / round`:kind==="repeat"?`+${p} each`:kind==="end"?`+${p} at end`:`+${p}`;
+    return `<li class="${done?"done":""}"><span>${done?"✓ ":""}${l}</span><span class="p">${tag}</span></li>`}).join("")}
+    <li><span>Answer the pasuk question correctly</span><span class="p">+1 each</span></li></ul>`;
+}
+
+function renderPanel(){
+  const P=$("panel");
+  if(!S||S.phase==="setup"){
+    P.innerHTML=`<h2>Set up the war</h2>
+    <p>Eight players share one screen and take turns. Type each student's name next to the character they play.</p>
+    <div class="setup">${ORDER.map(c=>`<label for="nm-${c}"><span><span class="tok" style="background:${CH[c].c};width:24px;height:24px;font-size:.65rem">${CH[c].ab}</span>${CH[c].n} <span lang="he" style="color:var(--muted);font-weight:400">${CH[c].h}</span></span><input id="nm-${c}" placeholder="Student name" autocomplete="off" value="${esc(CLASS[c])}"></label>`).join("")}</div>
+    <label for="rounds" style="display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:.9rem;max-width:220px">Number of rounds<select id="rounds"><option value="5">5 (about 30 min)</option><option value="6" selected>6 (about 40 min)</option><option value="8">8 (about 50 min)</option></select></label>
+    <h3>How a turn works</h3>
+    <ol class="rules">
+      <li>Answer a question about perek 3. Right answer: <strong>+1 point and 3 moves</strong>. Wrong: 2 moves.</li>
+      <li>Spend moves: travel one road on the map (1 move), or use your character's special actions from the pesukim.</li>
+      <li>Score points by reaching your character's goals. Goals clash, so watch the other players.</li>
+      <li>After the last round, see who scored most and compare your game with what really happened in the perek.</li>
+    </ol>
+    <button class="primary" id="start">Begin the war</button>`;
+    return;
+  }
+  const c=cur();
+  if(S.phase==="over"){
+    const rank=[...ORDER].sort((a,b)=>S.pts[b]-S.pts[a]);
+    const f=S.f;
+    const cmp=[
+      [f.quarrel,"The quarrel over Ritzpah broke out","Ish-boshet accused Avner over Ritzpah, and Avner turned to David (3:7–12)."],
+      [S.ach["michal:chevron"],"Michal reached Chevron","Ish-boshet took Michal from Paltiel, who followed her weeping until Bachurim (3:14–16)."],
+      [f.elders&&f.binyamin,"Avner spoke to the Elders and to Binyamin","Avner rallied the elders of Yisrael and Binyamin for David (3:17–19)."],
+      [f.covenant,"David and Avner made a covenant","David made a feast for Avner and his 20 men and sent him away in peace (3:20–21)."],
+      [f.avnerFallen,"Yoav killed Avner","Yoav called Avner back from Bor HaSirah and struck him in the gate of Chevron for Asahel (3:26–27)."],
+      [f.mourned,"David mourned Avner publicly","David walked behind the bier and fasted; all the people knew it was not from the king (3:31–37)."]
+    ];
+    P.innerHTML=`<h2>The war is over</h2>
+    <div class="result"><strong>${esc(nm(rank[0]))}</strong> (${CH[rank[0]].n}) wins with ${S.pts[rank[0]]} points.</div>
+    <ul class="goals">${rank.map((r,i)=>`<li><span>${i+1}. ${esc(nm(r))} · ${CH[r].n}</span><span class="p">${S.pts[r]}</span></li>`).join("")}</ul>
+    <h3>Your game vs. the perek</h3>
+    <ul class="goals">${cmp.map(([ok,game,real])=>`<li style="flex-direction:column;align-items:stretch;gap:2px"><span><strong>${ok?"✓ In your game:":"✗ In your game, this did not happen:"}</strong> ${game}</span><span class="note">In the perek: ${real}</span></li>`).join("")}</ul>
+    <h3>Talk about it</h3>
+    <ol class="rules"><li>Was Yoav right to avenge Asahel? What does David think (3:28–29, 39)?</li><li>Why does David mourn Avner so publicly (3:36–37)?</li><li>Why do you think the Navi tells us about Paltiel crying all the way to Bachurim?</li><li>Where did your game go differently from the perek, and why?</li></ol>
+    <button class="primary" id="again">Play again with the same names</button>`;
+    return;
+  }
+  const head=`<div class="who"><span class="tok" style="background:${CH[c].c}">${CH[c].ab}</span><div><h2>${esc(nm(c))}</h2><small>${CH[c].n} · <span lang="he">${CH[c].h}</span> · at ${LOC[S.pos[c]].n}</small></div></div>`;
+  if(S.phase==="question"){
+    const q=QS[S.q.i];
+    const opts=S.q.order.map((oi,k)=>{let cls="";if(S.picked!==null){if(oi===q[2])cls="right";else if(k===S.picked)cls="wrong"}
+      return `<button class="${cls}" data-ans="${k}" ${S.picked!==null?"disabled":""}>${esc(q[1][oi])}</button>`}).join("");
+    const ok=S.picked!==null&&S.q.order[S.picked]===q[2];
+    P.innerHTML=`${head}<div class="qcard"><h3>Pasuk question · ${q[3]}</h3><p class="q">${esc(q[0])}</p><div class="opts">${opts}</div>
+    ${S.picked!==null?`<p><strong>${ok?"Correct. +1 point.":"Not quite."}</strong> Look at ${q[3]}. ${c==="avner"&&S.f.avnerFallen?"Avner has fallen, so he gets no moves.":`You get <strong>${S.ap} moves</strong> this turn.`}</p><button class="primary" id="toact">${c==="avner"&&S.f.avnerFallen?"End turn":"Take your moves"}</button>`:""}</div>
+    <h3>Your goals</h3>${goalsHTML(c)}`;
+    return;
+  }
+  const mv=canMove(c),targets=moveTargets(c);
+  const sp=specials(c);
+  P.innerHTML=`${head}
+  <div class="ap">Moves left <span style="display:flex;gap:5px">${[0,1,2].map(i=>`<span class="pip${i<S.ap?" on":""}"></span>`).join("")}</span></div>
+  <div><h3>Travel (1 move) · or tap a glowing place on the map</h3>
+  ${mv!==true?`<p class="note">${mv}</p>`:`<div class="moves">${targets.map(t=>`<button data-move="${t}" ${S.ap<1?"disabled":""}>→ ${LOC[t].n}</button>`).join("")}</div>`}
+  ${c==="paltiel"&&!S.f.paltielHome?`<p class="note">Paltiel cannot go past Bachurim.</p>`:""}</div>
+  ${sp.length?`<div class="acts"><h3>Special actions</h3>${sp.map((a,i)=>`<div class="act"><span class="lbl"><span>${esc(a.label)} <span class="ref">${a.ref}</span></span>${a.ok!==true?`<span class="why">${esc(a.ok)}</span>`:""}</span><button data-sp="${i}" ${a.ok!==true||S.ap<a.cost?"disabled":""}><span class="cost">${a.cost} move${a.cost>1?"s":""}</span></button></div>`).join("")}</div>`:""}
+  <button class="primary" id="end">End turn</button>
+  <h3>Your goals</h3>${goalsHTML(c)}`;
+}
+
+function renderLog(){$("log").innerHTML=S&&S.log.length?S.log.slice(0,60).map(e=>`<li><b>R${e.r}</b> · ${e.t}</li>`).join(""):`<li class="note">Events will appear here as the war unfolds.</li>`}
+function render(){renderMap();renderScore();renderPanel();renderLog()}
+
+document.addEventListener("click",e=>{
+  const t=e.target.closest("button,[data-loc]");if(!t)return;
+  if(t.id==="start"){const names={};ORDER.forEach(c=>{const v=$("nm-"+c).value.trim();if(v)names[c]=v});S=fresh(names,+$("rounds").value);drawQ();log("The long war between the house of Shaul and the house of David begins (3:1).");save();render();return}
+  if(t.id==="again"){S=fresh(S.names,S.rounds);drawQ();log("A new war begins (3:1).");save();render();return}
+  if(t.dataset.ans!==undefined){answer(+t.dataset.ans);return}
+  if(t.id==="toact"){if(cur()==="avner"&&S.f.avnerFallen)endTurn();else toAction();return}
+  if(t.id==="end"){endTurn();return}
+  if(t.id==="newgame"){if(!S)return;if(!S.confirmNew){S.confirmNew=true;t.textContent="Click again to erase this game";return}S=null;clearSave();t.textContent="Start a new game";render();return}
+  if(t.dataset.move){move(t.dataset.move);return}
+  if(t.dataset.sp!==undefined){const a=specials(cur())[+t.dataset.sp];if(a&&a.ok===true)act(a.run,a.cost);return}
+  if(t.dataset.loc&&t.classList.contains("reach")){move(t.dataset.loc)}
+});
+document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.dataset&&e.target.dataset.loc){e.preventDefault();move(e.target.dataset.loc)}});
+
+const KEY="long-war-shmuel-bet-3";
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function clearSave(){try{localStorage.removeItem(KEY)}catch(e){}}
+function boot(data){
+  if(data&&data.S)S=data.S;
+  else{try{const v=localStorage.getItem(KEY);if(v)S=JSON.parse(v)}catch(e){S=null}}
+  if(S&&!S.pos)S=null;
+  render();
+  const bar=document.createElement("div");bar.className="row";bar.innerHTML=`<button id="newgame">Start a new game</button>`;
+  document.querySelector(".wrap").appendChild(bar);
+}
+window.claude?.hot?.snapshot?.(()=>({S}));
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+</script>
+
+</body></html>
