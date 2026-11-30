@@ -1,0 +1,14 @@
+{
+  "name": "passport-to-shalom",
+  "private": true,
+  "description": "Passport to Shalom: a Shmuel Bet perek 3 game built from Navi 7B2's Canva passport booklets.",
+  "scripts": {
+    "build": "node build.js",
+    "test": "node test/class-game.js && node test/end-game.js"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0",
+    "three": "0.128.0",
+    "ws": "8.18.0"
+  }
+}
