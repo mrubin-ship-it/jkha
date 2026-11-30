@@ -44,7 +44,7 @@ You need: your school Google account, and access to this GitHub repo's settings.
 
 Sign in to <https://console.firebase.google.com> with your **school** account, so the project belongs to JKHA.
 
-1. **Add project** › name it `passport-to-shalom` › Google Analytics can be off › **Create project**.
+1. **Add project** › name it `passport-to-shalom`. If it asks for a parent resource, choose **kushneracademy.org**. Gemini and Google Analytics can be off › **Create project**.
 2. **Build › Authentication › Get started › Sign-in method › Google** › **Enable**. Choose your email as the support email › **Save**.
 3. **Authentication › Settings › Authorized domains › Add domain** › `mrubin-ship-it.github.io`
 4. **Build › Realtime Database › Create database**:
@@ -81,9 +81,9 @@ Admin console menu names change from time to time. If these don't match exactly,
 
 ### School domain
 
-Only accounts ending in `@jkha.org` (or a subdomain such as `@students.jkha.org`) can sign in. To change the domain:
-- edit `SCHOOL_DOMAIN` in `firebase-config.js`, and
-- replace every `jkha.org` in `database.rules.json` (use find and replace), then publish the rules again in Firebase.
+Only accounts ending in `@jkha.org` or `@kushneracademy.org` (or a subdomain such as `@students.jkha.org`) can sign in. Both domains belong to the school's Google organisation. To change the domains:
+- edit `SCHOOL_DOMAIN` in `firebase-config.js` (separate several domains with commas), and
+- edit the domain checks in `database.rules.json` (each one lists `@domain` and `.domain` for every school domain), then publish the rules again in Firebase.
 
 ## What the class game stores
 
