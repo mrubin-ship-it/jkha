@@ -1,0 +1,39 @@
+<div id="app">
+  <canvas id="gl" aria-label="Game view"></canvas>
+  <div id="hud" hidden>
+    <div class="hud-top">
+      <div id="badge" class="plate"><div id="badge-pic"></div><div class="badge-txt"><div id="badge-name"></div><div id="badge-sub"></div></div></div>
+      <div id="peace" class="plate"><div class="peace-head"><span>Peace</span><span lang="he">שלום</span></div><div id="peace-bar"><i></i><i></i><i></i><i></i><i></i></div><div id="peace-txt"></div></div>
+    </div>
+    <div id="stats"></div>
+    <div id="labels" style="position:absolute;inset:0;overflow:hidden"></div>
+    <div id="toast" role="status" aria-live="polite"></div>
+    <div class="hud-bottom">
+      <div id="mini-wrap"><canvas id="mini" width="352" height="352" aria-label="GPS map"></canvas><div id="zone"></div></div>
+      <div id="obj"><div id="prompt" hidden></div><div id="obj-text"></div><div id="obj-hint"></div><div id="stamina"><i></i></div></div>
+      <div id="hud-btns"><button id="btn-map" type="button">Map <kbd>M</kbd></button><button id="btn-pause" type="button">Menu <kbd>Esc</kbd></button></div>
+    </div>
+    <div id="touch" hidden><div id="stick"><i></i></div><button id="t-act" type="button" aria-label="Action">E</button><button id="t-run" type="button">Run</button></div>
+  </div>
+  <div id="switch" hidden></div>
+  <div id="cine" hidden>
+    <div class="bar top"></div><div class="bar bottom"></div>
+    <div id="cine-card" hidden></div>
+    <div id="cine-feud" hidden></div>
+    <div id="cine-cap"><div id="cine-who"></div><div id="cine-text"></div><div id="cine-next">Space, Enter or tap to continue</div></div>
+    <button id="cine-skip" type="button">Skip scene</button>
+  </div>
+  <div id="card" hidden></div>
+  <div id="quiz" hidden></div>
+  <div id="helpcard" hidden role="dialog" aria-label="A classmate needs help"></div>
+  <div id="online" class="screen dim" hidden></div>
+  <div id="host" class="screen dim" hidden></div>
+  <div id="title" class="screen shade"></div>
+  <div id="roster" class="screen dim" hidden></div>
+  <div id="pause" class="screen dim" hidden></div>
+  <div id="bigmap" class="screen dim" hidden></div>
+  <div id="book" class="screen dim" hidden></div>
+  <div id="results" class="screen dim" hidden></div>
+  <div id="nogl" class="screen dim" hidden><div class="wrap"><h1 class="h-lg">This game needs 3D graphics</h1><p class="lede">Your browser could not start WebGL. Try Chrome on a laptop or Chromebook, and check that hardware acceleration is turned on.</p></div></div>
+  <div id="fade"></div>
+</div>
