@@ -2650,7 +2650,7 @@ window.__game = Game;
    and the game is the single-computer version.
    ===================================================================== */
 const Net = {
-  ok: false, auth: null, db: null, domain: '',
+  ok: false, auth: null, db: null, domain: '', domains: [],
   available() {
     const c = window.FIREBASE_CONFIG;
     return !!(window.firebase && c && c.apiKey && c.databaseURL && !/PASTE|YOUR_/i.test(c.apiKey + c.databaseURL));
@@ -2662,17 +2662,19 @@ const Net = {
     try {
       firebase.initializeApp(window.FIREBASE_CONFIG);
       this.auth = firebase.auth(); this.db = firebase.database();
-      this.domain = String(window.SCHOOL_DOMAIN || '').trim().toLowerCase().replace(/^@/, '');
+      /* one domain, or several separated by commas (the school's Google organisation has more than one) */
+      this.domains = String(window.SCHOOL_DOMAIN || '').toLowerCase().split(/[\s,]+/).map((d) => d.replace(/^@/, '')).filter(Boolean);
+      this.domain = this.domains.map((d) => '@' + d).join(' or ').replace(/^@/, '');
       this.ok = true;
     } catch (e) { console.error('Firebase could not start', e); this.ok = false; }
     return this.ok;
   },
   ref(p) { return this.db.ref(p); },
   TS() { return firebase.database.ServerValue.TIMESTAMP; },
-  emailOk(email) { const e = String(email || '').toLowerCase(), d = this.domain; return !d || e.endsWith('@' + d) || e.endsWith('.' + d); },
+  emailOk(email) { const e = String(email || '').toLowerCase(); return !this.domains.length || this.domains.some((d) => e.endsWith('@' + d) || e.endsWith('.' + d)); },
   signIn() {
     const p = new firebase.auth.GoogleAuthProvider(), params = { prompt: 'select_account' };
-    if (this.domain) params.hd = this.domain;                // shows school accounts first; the database rules enforce it
+    if (this.domains.length === 1) params.hd = this.domains[0]; // shows school accounts first; the database rules enforce it
     p.setCustomParameters(params);
     return this.auth.signInWithPopup(p).catch((e) => {
       if (e && /popup-blocked|operation-not-supported/.test(e.code || '')) return this.auth.signInWithRedirect(p);

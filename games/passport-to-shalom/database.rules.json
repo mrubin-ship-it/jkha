@@ -2,26 +2,26 @@
   "rules": {
     "games": {
       "$code": {
-        ".read": "auth != null && (auth.token.email_verified === true && (auth.token.email.endsWith('@jkha.org') || auth.token.email.endsWith('.jkha.org')))",
+        ".read": "auth != null && (auth.token.email_verified === true && (auth.token.email.endsWith('@jkha.org') || auth.token.email.endsWith('.jkha.org') || auth.token.email.endsWith('@kushneracademy.org') || auth.token.email.endsWith('.kushneracademy.org')))",
         ".write": "auth != null && data.child('host').val() === auth.uid && !newData.exists()",
         "host": {
-          ".write": "auth != null && (auth.token.email_verified === true && (auth.token.email.endsWith('@jkha.org') || auth.token.email.endsWith('.jkha.org'))) && !data.exists() && newData.val() === auth.uid && $code.matches(/^[A-Z]{4}$/)"
+          ".write": "auth != null && (auth.token.email_verified === true && (auth.token.email.endsWith('@jkha.org') || auth.token.email.endsWith('.jkha.org') || auth.token.email.endsWith('@kushneracademy.org') || auth.token.email.endsWith('.kushneracademy.org'))) && !data.exists() && newData.val() === auth.uid && $code.matches(/^[A-Z]{4}$/)"
         },
         "created": {
           ".write": "auth != null && !data.exists() && newData.parent().child('host').val() === auth.uid"
         },
         "state": {
-          ".write": "auth != null && (newData.parent().child('host').val() === auth.uid || ((auth.token.email_verified === true && (auth.token.email.endsWith('@jkha.org') || auth.token.email.endsWith('.jkha.org'))) && data.val() === 'play' && newData.val() === 'finale'))",
+          ".write": "auth != null && (newData.parent().child('host').val() === auth.uid || ((auth.token.email_verified === true && (auth.token.email.endsWith('@jkha.org') || auth.token.email.endsWith('.jkha.org') || auth.token.email.endsWith('@kushneracademy.org') || auth.token.email.endsWith('.kushneracademy.org'))) && data.val() === 'play' && newData.val() === 'finale'))",
           ".validate": "newData.isString() && newData.val().matches(/^(lobby|play|finale)$/)"
         },
         "players": {
           "$uid": {
-            ".write": "auth != null && (($uid === auth.uid && (auth.token.email_verified === true && (auth.token.email.endsWith('@jkha.org') || auth.token.email.endsWith('.jkha.org')))) || root.child('games').child($code).child('host').val() === auth.uid)"
+            ".write": "auth != null && (($uid === auth.uid && (auth.token.email_verified === true && (auth.token.email.endsWith('@jkha.org') || auth.token.email.endsWith('.jkha.org') || auth.token.email.endsWith('@kushneracademy.org') || auth.token.email.endsWith('.kushneracademy.org')))) || root.child('games').child($code).child('host').val() === auth.uid)"
           }
         },
         "claims": {
           "$char": {
-            ".write": "auth != null && (auth.token.email_verified === true && (auth.token.email.endsWith('@jkha.org') || auth.token.email.endsWith('.jkha.org'))) && ((((!data.exists()) || data.val() === auth.uid) && ((!newData.exists()) || newData.val() === auth.uid)) || root.child('games').child($code).child('host').val() === auth.uid)",
+            ".write": "auth != null && (auth.token.email_verified === true && (auth.token.email.endsWith('@jkha.org') || auth.token.email.endsWith('.jkha.org') || auth.token.email.endsWith('@kushneracademy.org') || auth.token.email.endsWith('.kushneracademy.org'))) && ((((!data.exists()) || data.val() === auth.uid) && ((!newData.exists()) || newData.val() === auth.uid)) || root.child('games').child($code).child('host').val() === auth.uid)",
             ".validate": "newData.isString() && $char.matches(/^(ritzpah|ishboshet|paltiel|michal|avner|avishai|yoav|dovid)$/)"
           }
         },
@@ -33,31 +33,31 @@
         },
         "feuds": {
           "$f": {
-            ".write": "auth != null && (auth.token.email_verified === true && (auth.token.email.endsWith('@jkha.org') || auth.token.email.endsWith('.jkha.org'))) && !data.exists() && newData.val() === auth.uid"
+            ".write": "auth != null && (auth.token.email_verified === true && (auth.token.email.endsWith('@jkha.org') || auth.token.email.endsWith('.jkha.org') || auth.token.email.endsWith('@kushneracademy.org') || auth.token.email.endsWith('.kushneracademy.org'))) && !data.exists() && newData.val() === auth.uid"
           }
         },
         "greet": {
           "$char": {
-            ".write": "auth != null && (auth.token.email_verified === true && (auth.token.email.endsWith('@jkha.org') || auth.token.email.endsWith('.jkha.org'))) && (root.child('games').child($code).child('claims').child('dovid').val() === auth.uid || root.child('games').child($code).child('host').val() === auth.uid)"
+            ".write": "auth != null && (auth.token.email_verified === true && (auth.token.email.endsWith('@jkha.org') || auth.token.email.endsWith('.jkha.org') || auth.token.email.endsWith('@kushneracademy.org') || auth.token.email.endsWith('.kushneracademy.org'))) && (root.child('games').child($code).child('claims').child('dovid').val() === auth.uid || root.child('games').child($code).child('host').val() === auth.uid)"
           }
         },
         "help": {
           "$to": {
             "$req": {
-              ".write": "auth != null && (auth.token.email_verified === true && (auth.token.email.endsWith('@jkha.org') || auth.token.email.endsWith('.jkha.org'))) && ((!data.exists() && newData.child('from').val() === auth.uid) || (($to === auth.uid || data.child('from').val() === auth.uid) && !newData.exists()))"
+              ".write": "auth != null && (auth.token.email_verified === true && (auth.token.email.endsWith('@jkha.org') || auth.token.email.endsWith('.jkha.org') || auth.token.email.endsWith('@kushneracademy.org') || auth.token.email.endsWith('.kushneracademy.org'))) && ((!data.exists() && newData.child('from').val() === auth.uid) || (($to === auth.uid || data.child('from').val() === auth.uid) && !newData.exists()))"
             }
           }
         },
         "helpAns": {
           "$from": {
             "$req": {
-              ".write": "auth != null && (auth.token.email_verified === true && (auth.token.email.endsWith('@jkha.org') || auth.token.email.endsWith('.jkha.org'))) && ((!data.exists() && newData.child('by').val() === auth.uid) || ($from === auth.uid && !newData.exists()))"
+              ".write": "auth != null && (auth.token.email_verified === true && (auth.token.email.endsWith('@jkha.org') || auth.token.email.endsWith('.jkha.org') || auth.token.email.endsWith('@kushneracademy.org') || auth.token.email.endsWith('.kushneracademy.org'))) && ((!data.exists() && newData.child('by').val() === auth.uid) || ($from === auth.uid && !newData.exists()))"
             }
           }
         },
         "missed": {
           "$fact": {
-            ".write": "auth != null && (auth.token.email_verified === true && (auth.token.email.endsWith('@jkha.org') || auth.token.email.endsWith('.jkha.org')))",
+            ".write": "auth != null && (auth.token.email_verified === true && (auth.token.email.endsWith('@jkha.org') || auth.token.email.endsWith('.jkha.org') || auth.token.email.endsWith('@kushneracademy.org') || auth.token.email.endsWith('.kushneracademy.org')))",
             ".validate": "newData.isNumber()"
           }
         }

@@ -4,7 +4,7 @@ const { chromium } = require('playwright'); const fs = require('fs'), path = req
 const ROOT = path.join(__dirname, '..'), SITE = ROOT, OUT = path.join(__dirname, 'out'), PORT = 8787, WEB = 8790;
 fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(OUT, { recursive: true });
 const three = fs.readFileSync(require.resolve('three/build/three.min.js')), fake = fs.readFileSync(path.join(__dirname, 'fakefb.js'));
-const TEST_CFG = 'window.FIREBASE_CONFIG = { apiKey: "test-key", authDomain: "demo.firebaseapp.com", databaseURL: "https://demo-default-rtdb.firebaseio.com", projectId: "demo", appId: "1:2:web:3" }; window.SCHOOL_DOMAIN = "jkha.org";';
+const TEST_CFG = 'window.FIREBASE_CONFIG = { apiKey: "test-key", authDomain: "demo.firebaseapp.com", databaseURL: "https://demo-default-rtdb.firebaseio.com", projectId: "demo", appId: "1:2:web:3" }; window.SCHOOL_DOMAIN = "jkha.org, kushneracademy.org";';
 const web = http.createServer((q, r) => { const u = q.url.split('?')[0]; if (u.endsWith('firebase-config.js')) { r.writeHead(200, { 'content-type': 'application/javascript' }); return r.end(TEST_CFG); } const f = path.join(SITE, u === '/' ? 'index.html' : u); if (!fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': f.endsWith('.html') ? 'text/html' : 'application/javascript' }); r.end(fs.readFileSync(f)); }).listen(WEB, '127.0.0.1');
 const hub = spawn('node', [path.join(__dirname, 'hub.js'), String(PORT), path.join(SITE, 'database.rules.json')], { stdio: ['ignore', 'pipe', 'inherit'] });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -36,7 +36,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   console.log('outsider direct read:', await O.evaluate((c) => firebase.database().ref('games/' + c + '/state').once('value').then(() => 'READ ALLOWED (bad)', (e) => 'denied (good)'), code));
   const kids = [['tzvi', 'Tzvi Saklad', 'ritzpah'], ['nate', 'Nathan Salomon', 'ishboshet'], ['eli', 'Eli Waldstreicher', 'dovid']];
   for (const [k, n, c] of kids) {
-    const P = await person(k, { uid: 'u-' + k, displayName: n, email: k + '@jkha.org' });
+    const P = await person(k, { uid: 'u-' + k, displayName: n, email: k + (k === 'eli' ? '@kushneracademy.org' : '@jkha.org') });
     await P.click('#btn-class'); await P.click('#mp-signin'); await P.waitForSelector('#mp-code'); await P.fill('#mp-code', code.toLowerCase()); await P.click('#mp-join');
     await P.waitForSelector('#pick-' + c); await P.click('#pick-' + c); await P.waitForTimeout(400);
   }

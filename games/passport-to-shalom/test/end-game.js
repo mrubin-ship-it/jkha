@@ -3,7 +3,7 @@
 const { chromium } = require('playwright'); const fs = require('fs'), path = require('path'), http = require('http'), { spawn } = require('child_process');
 const ROOT = path.join(__dirname, '..'), SITE = ROOT, PORT = 8788, WEB = 8791;
 const three = fs.readFileSync(require.resolve('three/build/three.min.js')), fake = fs.readFileSync(path.join(__dirname, 'fakefb.js'));
-const CFG = 'window.FIREBASE_CONFIG = { apiKey: "k", authDomain: "d", databaseURL: "https://x", projectId: "p", appId: "a" }; window.SCHOOL_DOMAIN = "jkha.org";';
+const CFG = 'window.FIREBASE_CONFIG = { apiKey: "k", authDomain: "d", databaseURL: "https://x", projectId: "p", appId: "a" }; window.SCHOOL_DOMAIN = "jkha.org, kushneracademy.org";';
 const web = http.createServer((q, r) => { const u = q.url.split('?')[0]; if (u.endsWith('firebase-config.js')) return r.end(CFG); r.end(fs.readFileSync(path.join(SITE, u === '/' ? 'index.html' : u))); }).listen(WEB, '127.0.0.1');
 const hub = spawn('node', [path.join(__dirname, 'hub.js'), String(PORT), path.join(SITE, 'database.rules.json')], { stdio: 'ignore' });
 (async () => {
