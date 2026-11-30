@@ -3,11 +3,11 @@
    Project settings (gear icon) > General > Your apps > Web app > "SDK setup and configuration" > Config.
    These values are not secret; Firebase expects them to be in the web page. */
 window.FIREBASE_CONFIG = {
-  apiKey: "PASTE_API_KEY_HERE",
+  apiKey: "AIzaSyCYigUJLlUm5dVxM75B62dDxNuiZBwWQl8",
   authDomain: "passport-to-shalom.firebaseapp.com",
   databaseURL: "https://passport-to-shalom-default-rtdb.firebaseio.com",
   projectId: "passport-to-shalom",
-  appId: "PASTE_APP_ID_HERE"
+  appId: "1:498026843551:web:bda1921246ddf2d6eb01aa"
 };
 
 /* Only Google accounts from these school domains can play (separate several with commas).
