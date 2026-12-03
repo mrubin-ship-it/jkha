@@ -232,7 +232,16 @@ const World = {
       const g = H(x, z); this.cone(x, g - 0.2, z, 4.3, 5.2, ['#5d4c3b', '#6f5c48', '#86705a', '#4c3f32'][i % 4], Math.PI / 4 + rnd() * 0.3); this.box(x, g, z + 3.1, 1.3, 2.1, 0.2, '#2e241b'); this.addCircle(x, z, 3.5);
     }
     [[-46, -4], [-46, 14], [46, -6], [46, 12]].forEach((o) => this.banner(P.camp.x + o[0], P.camp.z + o[1], SIDES.shaul.color, 9));
-    for (let i = 0; i < 5; i++) { const x = P.camp.x - 12 + i * 6, z = P.camp.z - 62; this.props.cyl(x, H(x, z), z, 0.22, 0.26, 2.4, 6, '#7a5a38'); this.props.box(x, H(x, z) + 1.6, z, 1.5, 0.2, 0.2, '#7a5a38'); }
+    /* drill yard: round straw archery targets on bales, just north of where the soldiers line up facing them
+       (no posts with crossbars: from a distance those look like grave crosses) */
+    for (let i = 0; i < 5; i++) {
+      const x = P.camp.x - 12 + i * 6, z = P.camp.z - 71, g = H(x, z), cy = g + 0.8 + 0.74, rx = Math.PI / 2 - 0.16;
+      this.props.box(x, g, z, 1.7, 0.8, 0.95, '#c9a24f'); this.props.box(x, g + 0.36, z + 0.48, 1.72, 0.08, 0.02, '#a8843a');
+      this.props.part('cyl:1.000:18', '#d8b863', x, cy, z, 0.78, 0.2, 0.78, rx, 0, 0);
+      this.props.part('cyl:1.000:18', '#f3ead3', x, cy, z, 0.54, 0.24, 0.54, rx, 0, 0);
+      this.props.part('cyl:1.000:18', '#b8412b', x, cy, z, 0.28, 0.28, 0.28, rx, 0, 0);
+      this.addBox(x - 0.85, z - 0.5, x + 0.85, z + 0.5);
+    }
     /* --- villages --- */
     this.scatter(55, P.yavesh.x, P.yavesh.z, 10, 46, 11); this.well(P.yavesh.x + 6, P.yavesh.z + 9);
     this.scatter(66, P.bachurim.x, P.bachurim.z, 12, 42, 10); this.well(P.bachurim.x - 9, P.bachurim.z + 10);
